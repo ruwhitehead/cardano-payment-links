@@ -95,3 +95,64 @@ docker-compose.yml       # Local PostgreSQL
 ```
 
 **Structure Decision**: Full-stack web application with separate backend (Express API) and frontend (Next.js). This separation keeps all Cardano and Blockfrost logic server-side, ensures the Blockfrost API key never reaches the browser, and allows independent scaling and testing of each layer.
+
+---
+
+## Amendments
+
+> These sections record decisions that diverged from the original plan during implementation. The original plan text above is preserved as-is so the reasoning at design time remains visible.
+
+### AMD-1 — Prisma upgrade to v7 + driver adapter (2026-05-21)
+
+**Original plan**: `Prisma (ORM)` (implicitly Prisma 5, standard binary engine)
+
+**What changed**: Upgraded to Prisma 7 with `@prisma/adapter-pg` pure-JS driver adapter.
+
+**Why**: The Prisma 5 binary engine (`query_engine-windows.dll.node`) crashed at runtime on Windows ARM64 with `PrismaClientInitializationError: not a valid Win32 application`. Prisma 7 introduced a pure-JS driver adapter path that eliminates the native binary entirely.
+
+**Impact on code**:
+- `prisma/schema.prisma` — added `previewFeatures = ["driverAdapters"]` to generator block
+- `prisma.config.ts` (new file at repo root) — required for Prisma 7 migrations; configures `datasource.url` and the `PrismaPg` adapter
+- `frontend/src/lib/prisma.ts` — Prisma client instantiated with `new PrismaClient({ adapter: new PrismaPg(pool) })` rather than plain `new PrismaClient()`
+- All `package.json` files updated: `@prisma/client` and `prisma` pinned to `^7.x`, `@prisma/adapter-pg` added
+
+**Lesson**: Deployment platform constraints (OS/architecture) should be captured in the plan's **Constraints** section at design time, not discovered during implementation.
+
+---
+
+### AMD-2 — Authentication method pivot: magic link → Google OAuth → password (2026-05-21)
+
+**Original plan**: `NextAuth.js (authentication)` (implicitly magic link / email provider, as specified in T016)
+
+**What changed**: Final implementation uses `CredentialsProvider` with a bcrypt-hashed password stored in `AUTH_PASSWORD` env var. JWT sessions (no database session table needed).
+
+**Why — three-stage failure**:
+1. **Magic link (EmailProvider)**: Required `nodemailer` and a working SMTP server. Not available in the local dev environment; abandoned immediately.
+2. **Google OAuth**: Set up Google Cloud Console credentials; OAuth consent screen in Testing mode caused `access_denied` for the test account. Resolving this requires Google verification of the app (days-long process) — not appropriate for a learning project.
+3. **CredentialsProvider (password)**: Works with zero external dependencies. Single `AUTH_PASSWORD` env var. Appropriate for a single-creator personal tool.
+
+**Impact on code**:
+- `frontend/src/pages/api/auth/[...nextauth].ts` — replaced `EmailProvider` with `CredentialsProvider`; switched from database sessions to JWT sessions
+- `frontend/.env.local` — added `AUTH_EMAIL` and `AUTH_PASSWORD`; `DATABASE_URL` still required for PaymentLink/Payment persistence (not for sessions)
+- `@next-auth/prisma-adapter` — installed but no longer used for session management; can be removed in a future cleanup
+- `frontend/src/pages/index.tsx` — sign-in form updated to show email + password fields
+
+**Lesson**: Authentication method should be treated as a first-class architectural decision in the plan, with explicit fallback options ranked by complexity and external-service dependency. The spec said "magic link" without validating that SMTP was available.
+
+---
+
+### AMD-3 — Data model: Creator model replaced by NextAuth User (2026-05-21)
+
+**Original plan**: `creator accounts` in storage; implied a custom `Creator` table
+
+**What changed**: The `Creator` table was replaced entirely by NextAuth's standard schema: `User`, `Account`, `Session`, `VerificationToken`. Payment links reference `userId` (foreign key to `User`) rather than `creatorId`.
+
+**Why**: NextAuth v4's PrismaAdapter requires its own specific table structure. Maintaining a parallel `Creator` table would have required duplicating user identity across two tables. Once authentication shifted to CredentialsProvider + JWT, the `Session` and `VerificationToken` tables became unnecessary too — but `User` was retained as the identity anchor for payment links.
+
+**Impact on code**:
+- `prisma/schema.prisma` — `Creator` model removed; `User`, `Account`, `Session`, `VerificationToken` models added per NextAuth spec; `PaymentLink.creatorId` renamed to `PaymentLink.userId`
+- `backend/src/services/payment/paymentLinkService.ts` — all `creatorId` references renamed to `userId`
+- `frontend/src/services/api/linksClient.ts` — request header changed from `x-creator-id` to `x-user-id`
+- `backend/src/api/middleware/` — auth guard updated to read `x-user-id`
+
+**Lesson**: When using an opinionated library like NextAuth with its own schema requirements, treat its data model as a constraint in the plan from the start — not as an implementation detail to resolve later.
