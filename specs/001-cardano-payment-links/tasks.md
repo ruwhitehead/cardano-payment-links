@@ -63,8 +63,8 @@
 > **Write these tests FIRST — they must FAIL before implementation begins**
 
 - [x] T018 [P] [US1] Write unit tests for address validation service in `backend/tests/unit/cardano/addressValidator.test.ts`
-- [ ] T019 [P] [US1] Write unit tests for payment link creation service in `backend/tests/unit/payment/paymentLinkService.test.ts`
-- [ ] T020 [P] [US1] Write integration tests for `POST /api/v1/links` in `backend/tests/integration/links/createLink.test.ts`
+- [x] T019 [P] [US1] Write unit tests for payment link creation service in `backend/tests/unit/payment/paymentLinkService.test.ts`
+- [x] T020 [P] [US1] Write integration tests for `POST /api/v1/links` in `backend/tests/integration/links/createLink.test.ts`
 
 ### Implementation for User Story 1
 
@@ -88,10 +88,10 @@
 
 > **Write these tests FIRST — they must FAIL before implementation begins**
 
-- [ ] T026 [P] [US2] Write unit tests for wallet connection service in `frontend/tests/unit/wallet/walletService.test.ts`
-- [ ] T027 [P] [US2] Write integration tests for `GET /api/v1/links/:token` in `backend/tests/integration/links/getLink.test.ts`
-- [ ] T028 [P] [US2] Write integration tests for `POST /api/v1/links/:token/pay` in `backend/tests/integration/payments/submitPayment.test.ts`
-- [ ] T029 [P] [US2] Write e2e test for full payer payment flow in `frontend/tests/e2e/paymentFlow.spec.ts`
+- [x] T026 [P] [US2] Write unit tests for wallet connection service in `frontend/tests/unit/wallet/walletService.test.ts`
+- [x] T027 [P] [US2] Write integration tests for `GET /api/v1/links/:token` in `backend/tests/integration/links/getLink.test.ts`
+- [x] T028 [P] [US2] Write integration tests for `POST /api/v1/links/:token/pay` in `backend/tests/integration/payments/submitPayment.test.ts`
+- [x] T029 [P] [US2] Write e2e test for full payer payment flow in `frontend/tests/e2e/paymentFlow.spec.ts`
 
 ### Implementation for User Story 2
 
@@ -117,8 +117,8 @@
 
 > **Write these tests FIRST — they must FAIL before implementation begins**
 
-- [ ] T037 [P] [US3] Write unit tests for Blockfrost tx polling service in `backend/tests/unit/cardano/txPoller.test.ts`
-- [ ] T038 [P] [US3] Write integration tests for `GET /api/v1/links/:token/status` in `backend/tests/integration/payments/getStatus.test.ts`
+- [x] T037 [P] [US3] Write unit tests for Blockfrost tx polling service in `backend/tests/unit/cardano/txPoller.test.ts`
+- [x] T038 [P] [US3] Write integration tests for `GET /api/v1/links/:token/status` in `backend/tests/integration/payments/getStatus.test.ts`
 
 ### Implementation for User Story 3
 
@@ -142,8 +142,8 @@
 
 > **Write these tests FIRST — they must FAIL before implementation begins**
 
-- [ ] T044 [P] [US4] Write unit tests for expiry enforcement in `backend/tests/unit/payment/expiryService.test.ts`
-- [ ] T045 [P] [US4] Write integration test that 410 is returned when paying an expired link in `backend/tests/integration/payments/expiredLink.test.ts`
+- [x] T044 [P] [US4] Write unit tests for expiry enforcement in `backend/tests/unit/payment/expiryService.test.ts`
+- [x] T045 [P] [US4] Write integration test that 410 is returned when paying an expired link in `backend/tests/integration/payments/expiredLink.test.ts`
 
 ### Implementation for User Story 4
 
@@ -167,8 +167,8 @@
 
 > **Write these tests FIRST — they must FAIL before implementation begins**
 
-- [ ] T051 [P] [US5] Write integration tests for `GET /api/v1/creators/me/links` in `backend/tests/integration/history/getHistory.test.ts`
-- [ ] T052 [P] [US5] Write e2e test for history page in `frontend/tests/e2e/history.spec.ts`
+- [x] T051 [P] [US5] Write integration tests for `GET /api/v1/creators/me/links` in `backend/tests/integration/history/getHistory.test.ts`
+- [x] T052 [P] [US5] Write e2e test for history page in `frontend/tests/e2e/history.spec.ts`
 
 ### Implementation for User Story 5
 
