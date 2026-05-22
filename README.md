@@ -2,6 +2,8 @@
 
 A web application that lets merchants and individuals generate shareable Cardano payment links. A link creator specifies a receiving wallet address, an ADA amount, and an optional memo. The resulting URL can be sent to a payer who opens it in a browser, connects their Cardano wallet, and completes the transaction on-chain.
 
+I built this to try out using speckit to see what was possible.
+
 ---
 
 ## How it works
