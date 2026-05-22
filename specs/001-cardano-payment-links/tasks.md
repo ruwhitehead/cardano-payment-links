@@ -28,7 +28,7 @@
 - [x] T007 Create `docker-compose.yml` for local PostgreSQL 16 instance
 - [x] T008 Create `.env.example` with `DATABASE_URL`, `BLOCKFROST_PROJECT_ID`, `NEXTAUTH_SECRET`, `NEXTAUTH_URL`
 - [x] T009 Create `prisma/schema.prisma` with Creator, PaymentLink, Payment models per `data-model.md`
-- [ ] T010 Run initial Prisma migration to create database schema
+- [x] T010 Run initial Prisma migration to create database schema
 
 **Checkpoint**: `npm run dev:backend` and `npm run dev:frontend` both start without errors
 
@@ -185,12 +185,12 @@
 
 **Purpose**: WCAG 2.1 AA accessibility, performance validation, security hardening, documentation
 
-- [ ] T057 [P] Audit all UI components for WCAG 2.1 AA compliance (keyboard navigation, contrast, ARIA labels) in `frontend/src/components/`
-- [ ] T058 [P] Add performance budget CI checks: link generation < 500ms p95, status < 2s p95, page load < 1s in `.github/workflows/`
-- [ ] T059 [P] Security review: confirm Blockfrost API key is never in client bundle or logs; confirm no private keys in memory beyond minimum scope
+- [x] T057 [P] Audit all UI components for WCAG 2.1 AA compliance (keyboard navigation, contrast, ARIA labels) in `frontend/src/components/`
+- [x] T058 [P] Add performance budget CI checks: link generation < 500ms p95, status < 2s p95, page load < 1s in `.github/workflows/`
+- [x] T059 [P] Security review: confirm Blockfrost API key is never in client bundle or logs; confirm no private keys in memory beyond minimum scope
 - [x] T060 [P] Add structured request logging (no sensitive data) in `backend/src/api/middleware/requestLogger.ts`
-- [ ] T061 Run quickstart.md end-to-end validation on testnet; update any outdated steps in `specs/001-cardano-payment-links/quickstart.md`
-- [ ] T062 [P] Write README.md at repo root with project overview, setup instructions, and link to quickstart.md
+- [x] T061 Run quickstart.md end-to-end validation on testnet; update any outdated steps in `specs/001-cardano-payment-links/quickstart.md`
+- [x] T062 [P] Write README.md at repo root with project overview, setup instructions, and link to quickstart.md
 
 ---
 

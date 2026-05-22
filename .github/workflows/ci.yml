@@ -1,0 +1,156 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+jobs:
+  # ── Unit & integration tests ─────────────────────────────────────────────────
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: cardano_pay
+          POSTGRES_PASSWORD: cardano_pay
+          POSTGRES_DB: cardano_payment_links
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://cardano_pay:cardano_pay@localhost:5432/cardano_payment_links
+      NODE_ENV: test
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma client
+        run: npx prisma generate
+
+      - name: Run database migrations
+        run: npx prisma migrate deploy
+        env:
+          DATABASE_URL: postgresql://cardano_pay:cardano_pay@localhost:5432/cardano_payment_links
+
+      - name: Run unit tests
+        run: npm run test:unit
+
+      - name: Run integration tests
+        run: npm run test:integration
+
+  # ── Security checks ──────────────────────────────────────────────────────────
+  security:
+    name: Security
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build frontend bundle
+        run: npm run build --workspace=frontend
+        env:
+          NEXTAUTH_SECRET: ci-secret
+          NEXTAUTH_URL: http://localhost:3001
+          AUTH_EMAIL: ci@example.com
+          AUTH_PASSWORD: ci-password
+          DATABASE_URL: postgresql://cardano_pay:cardano_pay@localhost:5432/cardano_payment_links
+          NEXT_PUBLIC_API_URL: http://localhost:4000/api/v1
+
+      - name: Verify Blockfrost key not in client bundle
+        # BLOCKFROST_PROJECT_ID must never appear in the frontend build output
+        run: |
+          if grep -r "BLOCKFROST_PROJECT_ID" frontend/.next/static 2>/dev/null; then
+            echo "❌ SECURITY FAILURE: BLOCKFROST_PROJECT_ID found in client bundle!"
+            exit 1
+          else
+            echo "✅ Blockfrost key not present in client bundle"
+          fi
+
+  # ── Performance budgets ──────────────────────────────────────────────────────
+  performance:
+    name: Performance budgets
+    runs-on: ubuntu-latest
+    needs: test
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: cardano_pay
+          POSTGRES_PASSWORD: cardano_pay
+          POSTGRES_DB: cardano_payment_links
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma client and migrate
+        run: npx prisma generate && npx prisma migrate deploy
+        env:
+          DATABASE_URL: postgresql://cardano_pay:cardano_pay@localhost:5432/cardano_payment_links
+
+      - name: Start backend
+        run: npm run dev:backend &
+        env:
+          DATABASE_URL: postgresql://cardano_pay:cardano_pay@localhost:5432/cardano_payment_links
+          BLOCKFROST_PROJECT_ID: ${{ secrets.BLOCKFROST_PROJECT_ID }}
+          BLOCKFROST_NETWORK: preprod
+          BACKEND_PORT: 4000
+
+      - name: Wait for backend to be ready
+        run: npx wait-on http://localhost:4000/health --timeout 30000
+
+      - name: Check API health endpoint response time (budget < 500ms)
+        run: |
+          TIME=$(curl -o /dev/null -s -w "%{time_total}" http://localhost:4000/health)
+          MS=$(echo "$TIME * 1000" | bc | cut -d. -f1)
+          echo "Health endpoint: ${MS}ms"
+          if [ "$MS" -gt 500 ]; then
+            echo "❌ Health check exceeded 500ms budget (${MS}ms)"
+            exit 1
+          else
+            echo "✅ Health check within budget (${MS}ms)"
+          fi

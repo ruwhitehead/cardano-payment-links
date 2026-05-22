@@ -70,8 +70,8 @@ export default function PayPage() {
     }
   }
 
-  if (pageLoading) return <main><p>Loading payment details...</p></main>;
-  if (error && !link) return <main><p role="alert">{error}</p></main>;
+  if (pageLoading) return <main id="main-content"><h1>Loading</h1><p>Loading payment details...</p></main>;
+  if (error && !link) return <main id="main-content"><h1>Error</h1><p role="alert">{error}</p></main>;
 
   if (status === "EXPIRED") {
     return (
@@ -103,7 +103,7 @@ export default function PayPage() {
   }
 
   return (
-    <main>
+    <main id="main-content">
       <h1>Complete Payment</h1>
       {link && (
         <section aria-label="Payment details">

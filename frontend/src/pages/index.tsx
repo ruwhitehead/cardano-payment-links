@@ -32,14 +32,14 @@ export default function HomePage() {
 
   if (status === "loading") {
     return (
-      <main style={mainStyle}>
-        <p style={{ color: "#999", textAlign: "center", marginTop: 80 }}>Loading…</p>
+      <main id="main-content" style={mainStyle}>
+        <p style={{ color: "#595959", textAlign: "center", marginTop: 80 }}>Loading…</p>
       </main>
     );
   }
 
   return (
-    <main style={mainStyle}>
+    <main id="main-content" style={mainStyle}>
 
       {/* ── Hero ─────────────────────────────────────────── */}
       <div style={heroStyle}>
@@ -238,8 +238,8 @@ const secondaryButtonStyle: CSSProperties = {
 const ghostButtonStyle: CSSProperties = {
   padding: "10px 20px",
   background: "transparent",
-  color: "#888",
-  border: "1px solid #e5e7eb",
+  color: "#595959", // #595959 on white = 7:1 contrast — passes WCAG AA
+  border: "1px solid #d1d5db",
   borderRadius: 8,
   cursor: "pointer",
   fontSize: 14,

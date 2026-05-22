@@ -8,7 +8,7 @@ A web application that lets merchants and individuals generate shareable Cardano
 
 ### For link creators
 
-1. Sign in with a magic link (passwordless — an email is sent to you)
+1. Sign in with a password (configured in `frontend/.env.local`)
 2. Go to **Create Payment Link** and enter:
    - A receiving Cardano wallet address
    - An amount in ADA
@@ -44,6 +44,7 @@ A pending payment that is dropped from the mempool automatically reverts to **Un
 
 - The application never holds private keys or signs transactions — all signing happens in the payer's wallet extension
 - Amounts are always stored internally in **lovelace** (1 ADA = 1,000,000 lovelace); ADA display is for convenience only
+- The Blockfrost API key is server-side only — never included in the client bundle
 - Each payment link accepts one payment (v1)
 - Links without an expiry remain active indefinitely
 - Only valid Cardano addresses for the configured network are accepted when creating a link
@@ -56,16 +57,27 @@ See [specs/001-cardano-payment-links/quickstart.md](specs/001-cardano-payment-li
 
 **Quick start:**
 
-```powershell
-copy .env.example .env        # fill in BLOCKFROST_PROJECT_ID
-docker-compose up -d          # start PostgreSQL
-npm install                   # install all dependencies
-npx prisma migrate dev --name init   # create database tables
-npm run dev:backend           # backend API on port 4000
-npm run dev:frontend          # frontend on port 3000
+```bash
+# 1. Start the database
+docker compose up -d
+
+# 2. Copy and fill in environment variables
+cp .env.example .env
+# edit .env — set BLOCKFROST_PROJECT_ID
+
+# Create frontend/.env.local (see quickstart.md for full contents)
+# Set AUTH_PASSWORD to a password of your choice
+
+# 3. Install dependencies and migrate
+npm install
+npx prisma migrate dev
+
+# 4. Start both servers
+npm run dev:backend    # http://localhost:4000
+npm run dev:frontend   # http://localhost:3001
 ```
 
-Then open `http://localhost:3000`.
+Then open `http://localhost:3001` and sign in with your `AUTH_PASSWORD`.
 
 ---
 
@@ -73,9 +85,9 @@ Then open `http://localhost:3000`.
 
 | Layer | Technology |
 |-------|-----------|
-| Frontend | Next.js 14, TypeScript, NextAuth.js |
+| Frontend | Next.js 14, TypeScript, NextAuth.js (credentials) |
 | Backend | Node.js, Express, TypeScript |
-| Database | PostgreSQL 16 via Prisma ORM |
+| Database | PostgreSQL 16 via Prisma 7 (driver adapter) |
 | Cardano chain data | Blockfrost API |
 | Wallet integration | Mesh.js (CIP-30) |
 | Testing | Jest, Playwright |
@@ -111,7 +123,7 @@ specs/          Design documents (spec, plan, tasks, data model, API contracts)
 
 ## Running tests
 
-```powershell
+```bash
 npm run test:unit          # unit tests (backend + frontend)
 npm run test:integration   # integration tests (requires running database)
 npm run test:e2e           # end-to-end tests (requires running app + wallet extension)
